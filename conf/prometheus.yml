@@ -31,3 +31,41 @@ scrape_configs:
   - job_name: 'immich-microservices'
     static_configs:
       - targets: ['immich-server:8082']
+
+  # HTTP uptime probes for all web services (via internal blackbox-exporter)
+  - job_name: 'blackbox-http'
+    metrics_path: /probe
+    static_configs:
+      - targets:
+          - http://immich-server:2283/api/server/ping
+          - http://frigate:5000/api/version
+          - http://homepage:3000
+          - http://grafana:3000/api/health
+          - http://scrutiny:8080/api/health
+          - http://backup-status:8080/healthz
+          - http://actual:5006
+          - http://mealie:9000/api/app/about
+          - http://webserver:8000
+          - http://portainer:9000/api/status
+          - http://172.21.0.1:3005
+        labels:
+          module: http_2xx
+      - targets:
+          - http://nextcloud:80/status.php
+        labels:
+          module: http_localhost_host
+      - targets:
+          - http://obsidian-livesync:5984/_up
+        labels:
+          module: http_auth_required
+    relabel_configs:
+      - source_labels: [module]
+        target_label: __param_module
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+      - action: labeldrop
+        regex: module

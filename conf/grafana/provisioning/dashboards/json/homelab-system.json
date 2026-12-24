@@ -192,11 +192,11 @@
     {
       "id": 9,
       "type": "stat",
-      "title": "Monitored Services Status (Up/Down)",
+      "title": "Web Services HTTP Uptime (blackbox-exporter)",
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "gridPos": { "h": 5, "w": 12, "x": 0, "y": 19 },
       "targets": [
-        { "refId": "A", "expr": "up", "legendFormat": "{{job}}" }
+        { "refId": "A", "expr": "probe_success{job=\"blackbox-http\"}", "legendFormat": "{{instance}}" }
       ],
       "fieldConfig": {
         "defaults": {

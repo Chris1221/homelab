@@ -1,0 +1,32 @@
+modules:
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      valid_http_versions: ["HTTP/1.0", "HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: [200, 204, 301, 302, 303, 307, 308]
+      method: GET
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
+
+  http_localhost_host:
+    prober: http
+    timeout: 5s
+    http:
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: [200]
+      method: GET
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
+      headers:
+        Host: localhost
+
+  http_auth_required:
+    prober: http
+    timeout: 5s
+    http:
+      valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+      valid_status_codes: [200, 401]
+      method: GET
+      follow_redirects: false
+      preferred_ip_protocol: "ip4"
