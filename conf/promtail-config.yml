@@ -3,12 +3,41 @@ server:
   grpc_listen_port: 0
 
 positions:
-  filename: /tmp/positions.yaml
+  filename: /positions/positions.yaml
 
 clients:
   - url: http://loki:3100/loki/api/v1/push
 
 scrape_configs:
+  # Traefik structured JSON access logs
+  - job_name: traefik
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: traefik
+          __path__: /traefik-logs/access.json.log
+    pipeline_stages:
+      - json:
+          expressions:
+            host: RequestHost
+            router: RouterName
+            service: ServiceName
+            method: RequestMethod
+            status: DownstreamStatus
+            timestamp: time
+      - timestamp:
+          source: timestamp
+          format: RFC3339
+      - template:
+          source: status_class
+          template: '{{ if .status }}{{ substr 0 1 .status }}xx{{ else }}unknown{{ end }}'
+      - labels:
+          host:
+          router:
+          method:
+          status_class:
+
   # Docker container logs
   - job_name: docker
     docker_sd_configs:
