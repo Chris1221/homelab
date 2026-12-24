@@ -35,6 +35,7 @@ services:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-admin}
       - GF_INSTALL_PLUGINS=
+      - NTFY_ALERT_TOPIC=${NTFY_ALERT_TOPIC}
     restart: unless-stopped
     networks:
       - belvale

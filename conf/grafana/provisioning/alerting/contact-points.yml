@@ -7,6 +7,6 @@ contactPoints:
       - uid: ntfy_homelab_alerts
         type: webhook
         settings:
-          url: http://ntfy/homelab-alerts?template=grafana
+          url: https://ntfy.sh/${NTFY_ALERT_TOPIC}?template=grafana
           httpMethod: POST
         disableResolveMessage: false
