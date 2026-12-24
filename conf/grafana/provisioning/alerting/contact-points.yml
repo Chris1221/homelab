@@ -9,4 +9,6 @@ contactPoints:
         settings:
           url: https://ntfy.sh/${NTFY_ALERT_TOPIC}?template=grafana
           httpMethod: POST
+          title: '{{ template "homelab.title" . }}'
+          message: '{{ template "homelab.message" . }}'
         disableResolveMessage: false

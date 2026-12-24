@@ -1,0 +1,25 @@
+apiVersion: 1
+
+templates:
+  - orgId: 1
+    name: homelab-ntfy
+    template: |
+      {{ define "homelab.title" -}}
+      {{- if eq .Status "firing" -}}
+      🚨 {{ if .CommonLabels.alertname }}{{ .CommonLabels.alertname }}{{ else }}Homelab Alert{{ end }}{{ if gt (len .Alerts.Firing) 1 }} ({{ len .Alerts.Firing }}){{ end }}
+      {{- else -}}
+      Resolved: {{ if .CommonLabels.alertname }}{{ .CommonLabels.alertname }}{{ else }}Homelab Alert{{ end }}
+      {{- end -}}
+      {{- end }}
+
+      {{ define "homelab.message" -}}
+      {{- range $i, $a := .Alerts -}}
+      {{- if $i }}
+
+      {{ end -}}
+      {{- if $a.Annotations.summary }}{{ $a.Annotations.summary }}{{ else }}{{ $a.Labels.alertname }}{{ end }}
+      {{- if $a.Annotations.description }}
+      {{ $a.Annotations.description }}
+      {{- end -}}
+      {{- end -}}
+      {{- end }}
