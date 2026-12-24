@@ -12,6 +12,7 @@ services:
     container_name: frigate
     restart: unless-stopped
     stop_grace_period: 30s
+    cpus: "1.5"
     # Shared memory for decoded frames; ~30MB per 720p detect stream.
     shm_size: "256mb"
     devices:

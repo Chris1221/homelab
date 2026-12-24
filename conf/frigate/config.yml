@@ -23,16 +23,17 @@ auth:
 database:
   path: /config/frigate.db
 
-# No Coral and no AVX2 on this CPU, and the Ivy Bridge iGPU is too old
-# for OpenVINO, so detection runs on the CPU. Fine for a couple of
-# cameras at 5 fps; a USB Coral is the upgrade path.
+# Pure NVR mode (detect + motion disabled). Keep 1 idle thread so config
+# validates; re-enable detect/motion or add a USB Coral later if desired.
 detectors:
   cpu:
     type: cpu
-    num_threads: 3
+    num_threads: 1
 
 ffmpeg:
   hwaccel_args: preset-vaapi
+  output_args:
+    record: preset-record-generic-audio-copy
 
 go2rtc:
   streams:
@@ -41,21 +42,26 @@ go2rtc:
       - "rtsp://{FRIGATE_REOLINK_USER}:{FRIGATE_REOLINK_PASSWORD}@192.168.2.73:554/h265Preview_01_main"
       - "ffmpeg:cam_73#audio=opus"
     cam_73_sub:
-      - "ffmpeg:http://192.168.2.73/flv?port=1935&app=bcs&stream=channel0_ext.bcs&user={FRIGATE_REOLINK_USER}&password={FRIGATE_REOLINK_PASSWORD}"
+      - "ffmpeg:http://192.168.2.73/flv?port=1935&app=bcs&stream=channel0_ext.bcs&user={FRIGATE_REOLINK_USER}&password={FRIGATE_REOLINK_PASSWORD}#video=copy#audio=copy"
     # RLC-510A: 5MP H.264, works over HTTP-FLV
     cam_132:
-      - "ffmpeg:http://192.168.2.132/flv?port=1935&app=bcs&stream=channel0_main.bcs&user={FRIGATE_REOLINK_USER}&password={FRIGATE_REOLINK_PASSWORD}#video=copy#audio=copy#audio=opus"
+      - "ffmpeg:http://192.168.2.132/flv?port=1935&app=bcs&stream=channel0_main.bcs&user={FRIGATE_REOLINK_USER}&password={FRIGATE_REOLINK_PASSWORD}#video=copy#audio=copy"
+      - "ffmpeg:cam_132#audio=opus"
     cam_132_sub:
-      - "ffmpeg:http://192.168.2.132/flv?port=1935&app=bcs&stream=channel0_ext.bcs&user={FRIGATE_REOLINK_USER}&password={FRIGATE_REOLINK_PASSWORD}"
+      - "ffmpeg:http://192.168.2.132/flv?port=1935&app=bcs&stream=channel0_ext.bcs&user={FRIGATE_REOLINK_USER}&password={FRIGATE_REOLINK_PASSWORD}#video=copy#audio=copy"
 
 objects:
   track: [person, car, dog, cat]
 
-# Kept low to spare the old CPU; detection only runs on frames with
-# motion, so masks cut load further.
+# Pure NVR mode: disable AI object detection and OpenCV motion detection
+# to minimize CPU load on the Ivy Bridge host. Substream decode runs at
+# 1 fps via VAAPI only to satisfy Frigate's required detect role.
 detect:
-  enabled: true
-  fps: 2
+  enabled: false
+  fps: 1
+
+motion:
+  enabled: false
 
 record:
   enabled: true
@@ -70,7 +76,7 @@ record:
       days: 14
 
 snapshots:
-  enabled: true
+  enabled: false
   retain:
     default: 30
 

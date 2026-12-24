@@ -21,10 +21,12 @@ include:
   - services/scrutiny.yml
   - services/nextcloud.yml
   - services/collabora.yml
-  - services/ntopng.yml
+  - services/immich.yml
+  # Stopped: freed port 3000, which VSCode Live Preview also defaults to
+  # - services/ntopng.yml
   - services/syncthing.yml
-  # Too heavy for the current CPU without a Coral; start manually if needed
-  # - services/frigate.yml
+  # Pure NVR mode (record + live view only, detection/motion disabled)
+  - services/frigate.yml
   - services/backup-status.yml
 
 services:
