@@ -114,12 +114,6 @@
         siteMonitor: http://Dashy:8080
 
 - Monitoring:
-    - Uptime Kuma:
-        icon: uptime-kuma.png
-        href: https://uptime.lab.chrisbcole.me
-        description: Self-hosted uptime monitor with alerts
-        siteMonitor: http://uptime-kuma:3001
-
     - Scrutiny:
         icon: scrutiny.png
         href: https://scrutiny.lab.chrisbcole.me

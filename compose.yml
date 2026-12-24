@@ -16,7 +16,8 @@ include:
   # - services/expenseowl.yml
   # Monitoring and observability stack
   - services/monitoring.yml
-  - services/uptime-kuma.yml
+  # Disabled: superseded by Grafana alerting + Homepage site monitors
+  # - services/uptime-kuma.yml
   - services/homepage.yml
   - services/scrutiny.yml
   - services/nextcloud.yml
