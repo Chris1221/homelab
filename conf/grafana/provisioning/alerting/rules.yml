@@ -190,3 +190,151 @@ groups:
               conditions:
                 - evaluator: { type: gte, params: [2] }
               refId: C
+
+      - uid: homelab_memory_pressure
+        title: High RAM or Swap Usage (>90%)
+        condition: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Host memory or swap usage above 90%"
+          description: "Peak RAM/Swap usage is {{ printf \"%.1f\" $values.B.Value }}%."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: 'max((1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 or (1 - node_memory_SwapFree_bytes / node_memory_SwapTotal_bytes) * 100)'
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [90] }
+              refId: C
+
+      - uid: homelab_traefik_5xx_burst
+        title: Traefik 5xx Error Burst (>10 in 5m)
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Traefik returned >10 5xx errors for {{ $labels.host }}"
+          description: "{{ printf \"%.0f\" $values.B.Value }} server errors (5xx) in the last 5 minutes on {{ $labels.host }}."
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: loki
+            model:
+              expr: 'sum by (host) (count_over_time({job="traefik", status_class="5xx"}[5m]))'
+              queryType: instant
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [10] }
+              refId: C
+
+      - uid: homelab_container_outbound_spike
+        title: Container Outbound Traffic Spike (>5 MB/s)
+        condition: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Unusual outbound traffic from container {{ $labels.name }}"
+          description: "Container {{ $labels.name }} is transmitting {{ printf \"%.0f\" $values.B.Value }} B/s (>5 MB/s) for 5m. Inspect in ntopng."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: 'sum by (name) (rate(container_network_transmit_bytes_total{name!~"|traefik|backrest|ntopng|frigate", interface=~"eth.*"}[5m]))'
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [5242880] }
+              refId: C
+
+      - uid: homelab_ssh_auth_event
+        title: SSH Login or Failed Auth Attempt
+        condition: C
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "SSH login or failed password attempt on host"
+          description: "{{ printf \"%.0f\" $values.B.Value }} sshd auth event(s) in /var/log/auth.log in the last 5m. Check Grafana Loki logs."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: loki
+            model:
+              expr: 'sum(count_over_time({job="varlogs", filename="/var/log/auth.log"} |~ "sshd.*(Accepted|Failed password|Invalid user)"[5m]))'
+              queryType: instant
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gte, params: [1] }
+              refId: C
