@@ -2,7 +2,7 @@
 - Data and Storage:
     - Immich:
         icon: immich.png
-        href: http://lab.chrisbcole.me:2283
+        href: https://immich.lab.chrisbcole.me
         description: Photo library and backup
         siteMonitor: http://immich-server:2283
         widget:

@@ -7,7 +7,7 @@ sections: # An array of sections
   - title: Immich
     description: Image management and backup
     icon: fas fa-image
-    url: http://lab.chrisbcole.me:2283
+    url: https://immich.lab.chrisbcole.me
   - title: CouchDB
     description: Obsidian database
     icon: fas fa-database
