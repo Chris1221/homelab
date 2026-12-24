@@ -18,6 +18,8 @@ services:
       - NET_RAW
     depends_on:
       - ntopng-redis
+    environment:
+      - NTFY_ALERT_TOPIC=${NTFY_ALERT_TOPIC}
     command:
       - "--community"
       - "-i"
@@ -32,6 +34,7 @@ services:
       - "127.0.0.1:6379"
     volumes:
       - ntopng-data:/var/lib/ntopng
+      - ../conf/ntopng/ntfy-security-alert.sh:/usr/share/ntopng/scripts/shell/ntfy-security-alert.sh:ro
     labels:
       # Routed via conf/dynamic/ntopng.yml (network_mode: host doesn't use Docker provider port discovery)
       - "traefik.enable=false"
