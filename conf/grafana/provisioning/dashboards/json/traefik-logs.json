@@ -158,11 +158,48 @@
       }
     },
     {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Per-Container Outbound Traffic (TX)",
+      "description": "Outgoing bytes/sec per container (cAdvisor). For destination IPs/domains, inspect br-1afc73e78701 in ntopng.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 11 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(10, sum by (name) (rate(container_network_transmit_bytes_total{name!=\"\", interface=~\"eth.*\"}[5m])))",
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "Bps" }, "overrides": [] }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Host NIC (enp1s0f0) Outbound vs Inbound",
+      "description": "Total physical NIC traffic leaving/entering the server.",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 11 },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(rate(container_network_transmit_bytes_total{interface=\"enp1s0f0\"}[5m]))",
+          "legendFormat": "Outbound (TX)"
+        },
+        {
+          "refId": "B",
+          "expr": "max(rate(container_network_receive_bytes_total{interface=\"enp1s0f0\"}[5m]))",
+          "legendFormat": "Inbound (RX)"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "Bps" }, "overrides": [] }
+    },
+    {
       "id": 7,
       "type": "logs",
       "title": "Errors (4xx & 5xx)",
       "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 11 },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 18 },
       "options": {
         "showTime": true,
         "sortOrder": "Descending",
@@ -181,7 +218,7 @@
       "type": "logs",
       "title": "All Traefik Access Logs",
       "datasource": { "type": "loki", "uid": "loki" },
-      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 19 },
+      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 26 },
       "options": {
         "showTime": true,
         "sortOrder": "Descending",

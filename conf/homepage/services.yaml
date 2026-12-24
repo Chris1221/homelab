@@ -80,6 +80,12 @@
         description: Document management with OCR
         siteMonitor: http://webserver:8000
 
+    - Frigate:
+        icon: frigate.png
+        href: https://frigate.lab.chrisbcole.me
+        description: Camera NVR (recording & live view)
+        siteMonitor: http://frigate:5000/api/version
+
 - Admin:
     - Portainer:
         icon: portainer.png
@@ -119,3 +125,15 @@
         href: https://scrutiny.lab.chrisbcole.me
         description: S.M.A.R.T hard drive monitoring
         siteMonitor: http://scrutiny:8080
+
+    - Grafana:
+        icon: grafana.png
+        href: https://grafana.lab.chrisbcole.me
+        description: Traefik logs, traffic, and system dashboards
+        siteMonitor: http://grafana:3000/api/health
+
+    - ntopng:
+        icon: ntopng.png
+        href: https://ntopng.lab.chrisbcole.me
+        description: Live LAN & container network flow monitor
+        siteMonitor: http://172.21.0.1:3005
