@@ -17,6 +17,7 @@ services:
       DB_PASSWORD: ${IMMICH_DB_PASSWORD}
       DB_DATABASE_NAME: ${IMMICH_DB_DATABASE_NAME}
       REDIS_HOSTNAME: immich-redis
+      IMMICH_TELEMETRY_INCLUDE: all
     depends_on:
       immich-redis:
         condition: service_healthy

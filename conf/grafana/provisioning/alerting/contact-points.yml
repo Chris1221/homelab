@@ -1,0 +1,12 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: ntfy
+    receivers:
+      - uid: ntfy_homelab_alerts
+        type: webhook
+        settings:
+          url: http://ntfy/homelab-alerts?template=grafana
+          httpMethod: POST
+        disableResolveMessage: false

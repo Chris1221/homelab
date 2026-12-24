@@ -1,0 +1,192 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Homelab Health
+    folder: Homelab
+    interval: 1m
+    rules:
+      - uid: homelab_disk_space_high
+        title: Disk Space High (>88%)
+        condition: C
+        for: 5m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Disk {{ $labels.mountpoint }} is over 88% full"
+          description: "Mountpoint {{ $labels.mountpoint }} is currently at {{ printf \"%.1f\" $values.B.Value }}% capacity."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: '100 - (node_filesystem_avail_bytes{mountpoint=~"/|/media/med_2tb|/srv/store|/media/seagate"} / node_filesystem_size_bytes{mountpoint=~"/|/media/med_2tb|/srv/store|/media/seagate"} * 100)'
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [88] }
+              refId: C
+
+      - uid: homelab_high_cpu
+        title: Sustained High Host CPU (>85%)
+        condition: C
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Host CPU usage above 85% for 10m"
+          description: "Average CPU usage is {{ printf \"%.1f\" $values.B.Value }}%."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: '100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100)'
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [85] }
+              refId: C
+
+      - uid: homelab_high_cpu_temp
+        title: High CPU Package Temperature (>92C)
+        condition: C
+        for: 10m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "CPU package temperature above 92°C for 10m"
+          description: "CPU Package id 0 is at {{ printf \"%.1f\" $values.B.Value }}°C."
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: 'node_hwmon_temp_celsius{chip="platform_coretemp_0", sensor="temp1"}'
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [92] }
+              refId: C
+
+      - uid: homelab_service_target_down
+        title: Monitored Service Down
+        condition: C
+        for: 3m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: "Prometheus target {{ $labels.job }} is down"
+          description: "Target {{ $labels.instance }} (job={{ $labels.job }}) has been unreachable for 3 minutes."
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: 'up{job=~"immich-api|immich-microservices|traefik|node-exporter|cadvisor"}'
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 300, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+              refId: C
+
+      - uid: homelab_container_restarting
+        title: Container Crash-Looping
+        condition: C
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Container {{ $labels.name }} restarted multiple times"
+          description: "Container {{ $labels.name }} restarted {{ printf \"%.0f\" $values.B.Value }} times in the last 15 minutes."
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              expr: 'changes(container_start_time_seconds{name!=""}[15m])'
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gte, params: [2] }
+              refId: C

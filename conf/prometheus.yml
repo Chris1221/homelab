@@ -22,3 +22,12 @@ scrape_configs:
   - job_name: 'traefik'
     static_configs:
       - targets: ['traefik:8080']
+
+  # Immich telemetry (API + Microservices)
+  - job_name: 'immich-api'
+    static_configs:
+      - targets: ['immich-server:8081']
+
+  - job_name: 'immich-microservices'
+    static_configs:
+      - targets: ['immich-server:8082']

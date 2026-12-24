@@ -137,3 +137,9 @@
         href: https://ntopng.lab.chrisbcole.me
         description: Live LAN & container network flow monitor
         siteMonitor: http://172.21.0.1:3005
+
+    - ntfy:
+        icon: ntfy.png
+        href: https://ntfy.lab.chrisbcole.me
+        description: Push notifications for homelab alerts
+        siteMonitor: http://ntfy/v1/health

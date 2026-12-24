@@ -27,6 +27,7 @@ include:
   # Pure NVR mode (record + live view only, detection/motion disabled)
   - services/frigate.yml
   - services/backup-status.yml
+  - services/ntfy.yml
 
 services:
   traefik:
