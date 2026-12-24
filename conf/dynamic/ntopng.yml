@@ -11,4 +11,4 @@ http:
     ntopng:
       loadBalancer:
         servers:
-          - url: "http://host.docker.internal:3000"
+          - url: "http://host.docker.internal:3005"
